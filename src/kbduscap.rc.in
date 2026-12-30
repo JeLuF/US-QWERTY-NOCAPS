@@ -1,0 +1,31 @@
+1 VERSIONINFO
+FILEVERSION @COMMAS@,0
+PRODUCTVERSION @COMMAS@,0
+FILEOS 0x40004L
+FILETYPE 0x2L
+FILESUBTYPE 0x2L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "US QWERTY (Caps layer) keyboard layout"
+      VALUE "FileVersion", "@VERSION@"
+      VALUE "InternalName", "kbduscap"
+      VALUE "OriginalFilename", "kbduscap.dll"
+      VALUE "ProductName", "US QWERTY (Caps layer)"
+      VALUE "ProductVersion", "@VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+
+/* Shown in the Win+Space switcher, through "Layout Display Name" in the registry. */
+LANGUAGE 9, 1
+STRINGTABLE
+BEGIN
+  1000, "US QWERTY (Caps layer)"
+END

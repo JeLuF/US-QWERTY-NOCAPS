@@ -1,0 +1,3 @@
+# Used by tests/test_layout.py to run the built DLLs in an emulator
+pefile==2024.8.26
+unicorn==2.1.4

@@ -1,0 +1,2 @@
+# Compiler used by build.py
+ziglang==0.17.1

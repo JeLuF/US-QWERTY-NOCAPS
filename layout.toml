@@ -1,0 +1,39 @@
+# Character mappings for the layout. Every key not listed here is standard US QWERTY.
+#
+#   key = [Caps, Shift+Caps, AltGr, Shift+AltGr]
+#
+# Each entry is one of:
+#   "ä"           a character, or a letter plus a combining mark ("g̊")
+#   "dead:acute"  a dead key: acute, caron, ring, diaeresis or grave
+#   ""            nothing
+#
+# Keys that are not listed type the same with Caps held as without it.
+# Caps+AltGr gives blackboard bold on all letters and digits.
+# After a change, run:  python build.py
+
+[keys]
+1 = ["¹", "₁", "¹", "₁"]
+2 = ["²", "₂", "²", "₂"]
+3 = ["³", "₃", "³", "₃"]
+4 = ["⁴", "₄", "⁴", "₄"]
+5 = ["⁵", "₅", "⁵", "₅"]
+6 = ["⁶", "₆", "⁶", "₆"]
+7 = ["⁷", "₇", "⁷", "₇"]
+8 = ["⁸", "₈", "⁸", "₈"]
+9 = ["⁹", "₉", "⁹", "₉"]
+0 = ["⁰", "₀", "⁰", "₀"]
+
+A = ["ä", "Ä", "ä", "Ä"]
+O = ["ö", "Ö", "dead:ring", "Ö"]
+U = ["ü", "Ü", "ü", "Ü"]
+S = ["ß", "", "ß", ""]
+C = ["ç", "Ç", "", ""]
+G = ["g̊", "G̊", "", ""]
+V = ["v", "V", "dead:caron", ""]
+
+E = ["€", "", "€", ""]
+P = ["§", "", "§", ""]
+X = ["×", "", "×", ""]
+
+"'" = ["'", "\"", "dead:acute", "dead:diaeresis"]
+"`" = ["`", "~", "dead:grave", ""]
