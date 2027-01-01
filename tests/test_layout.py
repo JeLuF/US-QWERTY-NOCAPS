@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import build
 
-SHIFT, CTRL, ALT, CAPS = 0x10, 0x11, 0x12, 0xDF        # Caps Lock is VK_OEM_8
-ALTGR = (CTRL, ALT)
+SHIFT, CTRL, ALT = 0x10, 0x11, 0x12
+CAPS, RIGHT_ALT = 0xDF, 0xE1                           # VK_OEM_8 and VK_OEM_AX
+ALTGR = (RIGHT_ALT,)
 STACK, STOP = 0x70008000, 0x70000000
 
 
@@ -70,6 +71,7 @@ class Layout:
 
     def parse(self, main):
         t = self.read(main, "QQQQQQQB7xQQIBB2xQII")
+        self.extended = dict(self.rows(t[8], "BxH", 4))
         self.flags, self.modifiers = t[10], dict(self.rows(self.read(t[0], "Q")[0], "BB", 2))
         count = self.read(t[0] + 8, "H")[0] + 1
         self.columns = self.read(t[0] + 10, f"{count}B")
@@ -129,12 +131,19 @@ class TestLayout(unittest.TestCase):
 
     def test_all_builds_have_the_same_tables(self):
         for name in ("arm64", "wow64"):
-            for field in ("flags", "modifiers", "columns", "chars", "dead", "compose", "scancodes", "ligatures"):
+            for field in ("flags", "modifiers", "columns", "chars", "dead", "compose", "scancodes", "ligatures", "extended"):
                 self.assertEqual(getattr(self.layouts[name], field), getattr(self.k, field), (name, field))
 
     def test_caps_lock_is_a_modifier(self):
         self.assertEqual(self.k.scancodes[0x3A], CAPS)
-        self.assertEqual(self.k.modifiers, {SHIFT: 1, CTRL: 2, ALT: 4, CAPS: 8})
+        self.assertEqual(self.k.modifiers, {SHIFT: 1, CTRL: 2, ALT: 4, CAPS: 8, RIGHT_ALT: 16})
+
+    def test_right_alt_is_not_ctrl_alt(self):
+        self.assertEqual(self.k.extended[0x38] & 0xFF, RIGHT_ALT)
+        self.assertEqual(self.k.flags & 0xFFFF, 0, "the AltGr flag makes Windows add Ctrl to right Alt")
+        for vk in self.k.chars:
+            self.assertEqual(self.k.press(vk, CTRL, ALT), ("", False))
+            self.assertEqual(self.k.press(vk, CTRL, ALT, CAPS), ("", False))
 
     def test_every_mapping(self):
         keys, pad = build.load_layout()

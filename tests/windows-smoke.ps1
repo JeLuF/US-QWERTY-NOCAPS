@@ -56,12 +56,14 @@ if ($handle -ne 'F7C50409') {
     Write-Host "::warning::Windows did not activate the layout in this session (got $handle), so typing was not tested."
 } else {
     Check 'Caps Lock key' ('{0:X2}' -f [Win.Api]::MapVirtualKeyEx(0x3A, 3, $layout)) 'DF'
+    Check 'right Alt key' ('{0:X2}' -f [Win.Api]::MapVirtualKeyEx(0xE038, 3, $layout)) 'E1'
     Check 'A' ([Win.Api]::Type(0x41, @(), $layout)) '0061'
     Check 'Caps+A' ([Win.Api]::Type(0x41, @(0xDF), $layout)) '00E4'
     Check 'Shift+Caps+1' ([Win.Api]::Type(0x31, @(0xDF, 0x10), $layout)) '2081'
-    Check 'AltGr+E' ([Win.Api]::Type(0x45, @(0x11, 0x12), $layout)) '20AC'
+    Check 'AltGr+E' ([Win.Api]::Type(0x45, @(0xE1), $layout)) '20AC'
+    Check 'Ctrl+Alt+E types nothing' ([Win.Api]::Type(0x45, @(0x11, 0x12), $layout)) ''
     Check 'Caps+G' ([Win.Api]::Type(0x47, @(0xDF), $layout)) '0067 030A'
-    Check 'Caps+AltGr+R' ([Win.Api]::Type(0x52, @(0xDF, 0x11, 0x12), $layout)) '211D'
+    Check 'Caps+AltGr+R' ([Win.Api]::Type(0x52, @(0xDF, 0xE1), $layout)) '211D'
     [void][Win.Api]::UnloadKeyboardLayout($layout)
 }
 

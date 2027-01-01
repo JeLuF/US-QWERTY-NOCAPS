@@ -30,6 +30,8 @@ There is no normal Caps Lock function in this layout.
 
 ### AltGr (right Alt)
 
+Unlike the usual AltGr, this one is not Ctrl+Alt, so it does not clash with the Ctrl+Alt shortcuts of other programs. Left Ctrl+Alt does not work as AltGr.
+
 ![Characters with AltGr held](docs/layer-altgr.png)
 
 | Dead key | Accent | Examples |
@@ -63,7 +65,7 @@ These maps show what each key types after a dead key:
 ## Troubleshooting
 
 - **Caps Lock does nothing:** another program or setting may be catching the key. Check PowerToys, AutoHotkey, EPKL and SharpKeys. A `Scancode Map` value in the registry under `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layout` applies even when no program is running.
-- **App shortcuts with Ctrl+Alt type a character instead:** Windows treats AltGr as Ctrl+Alt, so for example Ctrl+Alt+V becomes the caron dead key.
+- **AltGr or Caps characters do not work in a remote desktop or virtual machine:** both keys are special modifiers that some of these programs do not pass on. Try installing the layout inside the remote system as well.
 
 ## Change the layout
 
@@ -97,14 +99,12 @@ A dead key can only produce a single 16-bit character. That is why g̊ and most 
 
 The [workflow](.github/workflows/build.yml) builds and tests every push, and keeps the MSIs as an artifact of the run. It also installs and uninstalls them on Windows.
 
-To publish a release, set the new number in `VERSION`, commit, and push a matching tag:
+To publish a release:
 
-```
-git tag v1.4.0
-git push origin v1.4.0
-```
+1. Set the new number in `VERSION`, for example `1.5.0`, then commit and push.
+2. On GitHub, create a release with a matching new tag, for example `v1.5.0`, and publish it.
 
-The MSIs are attached to the release once all tests pass.
+The workflow then builds and tests that version and attaches the MSIs to the release. This takes a few minutes. If a test fails, nothing is attached.
 
 ## Files
 

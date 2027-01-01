@@ -23,16 +23,16 @@ typedef unsigned long long U64;
 #define KBDCTRL  2
 #define KBDALT   4
 #define KBDKANA  8
+#define KBDROYA  16
 #define SHFT_INVALID 0x0F
 #define CAPLOK   1
 #define NONE     0xF000                /* WCH_NONE */
 #define DEAD     0xF001                /* WCH_DEAD: the character is in the next row */
 #define LGTR     0xF002                /* WCH_LGTR: see aLigature */
-#define KLLF_ALTGR 1
 #define KBD_VERSION 1
 
 typedef struct { BYTE Vk, ModBits; } VK_TO_BIT;
-typedef struct { PTR(VK_TO_BIT) pVkToBit; USHORT wMaxModBits; BYTE ModNumber[16]; } MODIFIERS;
+typedef struct { PTR(VK_TO_BIT) pVkToBit; USHORT wMaxModBits; BYTE ModNumber[26]; } MODIFIERS;
 typedef struct { BYTE VirtualKey, Attributes; WCHAR wch[10]; } VK_TO_WCHARS10;
 typedef struct { PTR(VK_TO_WCHARS10) pVkToWchars; BYTE nModifications, cbSize; } VK_TO_WCHAR_TABLE;
 typedef struct { BYTE vsc; PTR(WCHAR) pwsz; } VSC_LPWSTR;
@@ -76,11 +76,12 @@ static USHORT ausVK[] = {
 /*77*/ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0xFF, 0xC2                      /* ABNT_C2 */
 };
 
+/* 0x38 is right Alt: VK_OEM_AX, a held modifier (see aVkToBits) */
 static VSC_VK aE0VscToVk[] = {
     {0x10, 0xB1 | KBDEXT}, {0x19, 0xB0 | KBDEXT}, {0x1D, 0xA3 | KBDEXT}, {0x20, 0xAD | KBDEXT},
     {0x21, 0xB7 | KBDEXT}, {0x22, 0xB3 | KBDEXT}, {0x24, 0xB2 | KBDEXT}, {0x2E, 0xAE | KBDEXT},
     {0x30, 0xAF | KBDEXT}, {0x32, 0xAC | KBDEXT}, {0x35, 0x6F | KBDEXT}, {0x37, 0x2C | KBDEXT},
-    {0x38, 0xA5 | KBDEXT}, {0x47, 0x24 | KBDEXT}, {0x48, 0x26 | KBDEXT}, {0x49, 0x21 | KBDEXT},
+    {0x38, 0xE1 | KBDEXT}, {0x47, 0x24 | KBDEXT}, {0x48, 0x26 | KBDEXT}, {0x49, 0x21 | KBDEXT},
     {0x4B, 0x25 | KBDEXT}, {0x4D, 0x27 | KBDEXT}, {0x4F, 0x23 | KBDEXT}, {0x50, 0x28 | KBDEXT},
     {0x51, 0x22 | KBDEXT}, {0x52, 0x2D | KBDEXT}, {0x53, 0x2E | KBDEXT}, {0x5B, 0x5B | KBDEXT},
     {0x5C, 0x5C | KBDEXT}, {0x5D, 0x5D | KBDEXT}, {0x5F, 0x5F | KBDEXT}, {0x65, 0xAA | KBDEXT},
@@ -91,15 +92,19 @@ static VSC_VK aE0VscToVk[] = {
 static VSC_VK aE1VscToVk[] = { {0x1D, 0x13}, {0, 0} };                         /* Pause */
 
 /* ---- Modifiers ----------------------------------------------------------------- */
+/* Caps Lock and right Alt are modifiers of their own. Right Alt is not the usual AltGr, which
+   Windows treats as Ctrl+Alt, so it cannot trigger the Ctrl+Alt shortcuts of other programs. */
 static VK_TO_BIT aVkToBits[] = {
-    {0x10, KBDSHIFT}, {0x11, KBDCTRL}, {0x12, KBDALT}, {0xDF, KBDKANA}, {0, 0}
+    {0x10, KBDSHIFT}, {0x11, KBDCTRL}, {0x12, KBDALT}, {0xDF, KBDKANA}, {0xE1, KBDROYA}, {0, 0}
 };
 #define X SHFT_INVALID
 static MODIFIERS CharModifiers = {
-    { aVkToBits }, 15,
-    /* index = Shift 1 + Ctrl 2 + Alt 4 + Caps 8;  value = column in chars.h */
-    { 0, 1, 2, 3, X, X, 4, 5,           /* -, S, C, SC, A, SA, AltGr, S+AltGr          */
-      6, 7, X, X, X, X, 8, 9 }          /* Caps, S+Caps, ..., Caps+AltGr, S+Caps+AltGr */
+    { aVkToBits }, 25,
+    /* index = Shift 1 + Ctrl 2 + Alt 4 + Caps 8 + AltGr 16;  value = column in chars.h */
+    { 0, 1, 2, 3, X, X, X, X,           /* -, Shift, Ctrl, Shift+Ctrl */
+      6, 7, X, X, X, X, X, X,           /* Caps, Shift+Caps           */
+      4, 5, X, X, X, X, X, X,           /* AltGr, Shift+AltGr         */
+      8, 9 }                            /* Caps+AltGr, Shift+Caps+AltGr */
 };
 
 /* ---- Characters ---------------------------------------------------------------- */
@@ -135,7 +140,7 @@ static VSC_LPWSTR aKeyNamesExt[] = {
 static KBDTABLES KbdTables = {
     { &CharModifiers }, { aVkToWcharTable }, { aDeadKey }, { aKeyNames }, { aKeyNamesExt }, { aKeyNamesDead },
     { ausVK }, sizeof(ausVK) / sizeof(ausVK[0]), { aE0VscToVk }, { aE1VscToVk },
-    KLLF_ALTGR | (KBD_VERSION << 16), 2, sizeof(LIGATURE2), { aLigature }, 4, 0
+    KBD_VERSION << 16, 2, sizeof(LIGATURE2), { aLigature }, 4, 0
 };
 
 #ifdef BUILD_WOW6432
